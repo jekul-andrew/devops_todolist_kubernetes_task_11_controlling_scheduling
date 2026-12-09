@@ -33,8 +33,12 @@ The script uses the theory's cluster-creation and taint patterns, with project-s
 # Changes infrastructure; already performed by bootstrap.sh.
 # These are explanatory extracts, not additional deployment steps.
 kind create cluster --name kind --config cluster.yml --wait 120s
-kubectl --context kind-kind taint nodes kind-worker kind-worker2 app=mysql:NoSchedule
+kubectl --context kind-kind taint nodes -l app=mysql app=mysql:NoSchedule --overwrite
 ```
+
+The script selects MySQL nodes by the app=mysql label and applies
+app=mysql:NoSchedule to every matching node. The --overwrite flag
+allows an existing matching taint to be updated on subsequent runs.
 
 The named workers must be the nodes labeled `app=mysql`. Inspect script output for failures: the current script does not stop automatically after every failed command, does not wait for ingress readiness, and repeating the taint command can report an existing taint. Do not delete the running cluster merely to validate scheduling.
 

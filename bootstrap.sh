@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 # Create cluster if not exists start
 # Run this script from the project root.
 kind_cluster_names="$(kind get clusters)"
@@ -34,6 +36,9 @@ kubectl apply -f .infrastructure/app/deployment.yml
 
 # Install Ingress Controller
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+
+kubectl rollout status deployment/ingress-nginx-controller \
+  -n ingress-nginx --timeout=180s
 
 kubectl patch deployment ingress-nginx-controller \
   -n ingress-nginx \
